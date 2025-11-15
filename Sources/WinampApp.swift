@@ -143,20 +143,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) {
                     if isDirectory.boolValue {
                         // It's a folder - add all audio files from it
-                        print("Dropped folder: \(url.path)")
                         PlaylistManager.shared.addTracksFromFolder(url)
                     } else {
                         // It's a file - check if it's an audio file or playlist
                         let ext = url.pathExtension.lowercased()
                         if ext == "m3u" {
                             // Load M3U playlist
-                            print("Dropped M3U playlist: \(url.path)")
                             if let tracks = PlaylistManager.shared.loadM3UPlaylist(from: url) {
                                 PlaylistManager.shared.addTracks(tracks)
                             }
                         } else if ext == "mp3" || ext == "flac" || ext == "wav" {
                             // Add single audio file
-                            print("Dropped audio file: \(url.path)")
                             PlaylistManager.shared.addTrack(Track(url: url))
                         }
                     }
