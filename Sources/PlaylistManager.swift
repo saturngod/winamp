@@ -596,7 +596,7 @@ class PlaylistManager: ObservableObject {
         }
     }
     
-    private func addTracksFromFolder(_ folder: URL) {
+    func addTracksFromFolder(_ folder: URL) {
         // Ensure we have security-scoped access
         _ = ensureSecurityScopedAccess(for: folder)
         

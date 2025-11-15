@@ -623,7 +623,7 @@ struct ModernWindowButton: View {
         case .shade:
             isShadeMode.toggle()
         case .close:
-            window.close()
+            NSApplication.shared.terminate(nil)
         }
     }
 }

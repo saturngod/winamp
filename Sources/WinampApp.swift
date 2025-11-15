@@ -19,6 +19,7 @@ struct WinampApp: App {
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
         .defaultSize(width: 275, height: 116)
+        .handlesExternalEvents(matching: []) // Prevent new windows from opening
         .commands {
             CommandGroup(replacing: .newItem) {}
             CommandMenu("Playback") {
@@ -121,6 +122,47 @@ final class KeyableWindow: NSWindow {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        // If there are no visible windows, show the main window
+        if !flag {
+            if let window = sender.windows.first {
+                window.makeKeyAndOrderFront(nil)
+            }
+        }
+        return true
+    }
+    
+    func application(_ application: NSApplication, open urls: [URL]) {
+        // Handle dropped files/folders on dock icon
+        // Process in background to avoid blocking
+        DispatchQueue.global(qos: .userInitiated).async {
+            for url in urls {
+                var isDirectory: ObjCBool = false
+                if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) {
+                    if isDirectory.boolValue {
+                        // It's a folder - add all audio files from it
+                        print("Dropped folder: \(url.path)")
+                        PlaylistManager.shared.addTracksFromFolder(url)
+                    } else {
+                        // It's a file - check if it's an audio file or playlist
+                        let ext = url.pathExtension.lowercased()
+                        if ext == "m3u" {
+                            // Load M3U playlist
+                            print("Dropped M3U playlist: \(url.path)")
+                            if let tracks = PlaylistManager.shared.loadM3UPlaylist(from: url) {
+                                PlaylistManager.shared.addTracks(tracks)
+                            }
+                        } else if ext == "mp3" || ext == "flac" || ext == "wav" {
+                            // Add single audio file
+                            print("Dropped audio file: \(url.path)")
+                            PlaylistManager.shared.addTrack(Track(url: url))
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard let originalWindow = NSApplication.shared.windows.first else { return }
 
