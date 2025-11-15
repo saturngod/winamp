@@ -21,7 +21,15 @@ struct WinampApp: App {
         .defaultSize(width: 275, height: 116)
         .handlesExternalEvents(matching: []) // Prevent new windows from opening
         .commands {
-            CommandGroup(replacing: .newItem) {}
+            // Replace the default "New" item in File menu
+            CommandGroup(replacing: .newItem) {
+                Button("Add Files...") { playlistManager.showFilePicker() }
+                    .keyboardShortcut("l", modifiers: [.command])
+                Button("Add Folder...") { playlistManager.showFolderPicker() }
+                    .keyboardShortcut("l", modifiers: [.command, .shift])
+            }
+            
+            // Add Playback menu after Help menu
             CommandMenu("Playback") {
                 Button("Play/Pause") { audioPlayer.togglePlayPause() }
                     .keyboardShortcut("x", modifiers: [])
@@ -31,12 +39,6 @@ struct WinampApp: App {
                     .keyboardShortcut("z", modifiers: [])
                 Button("Next Track") { playlistManager.next() }
                     .keyboardShortcut("b", modifiers: [])
-            }
-            CommandMenu("File") {
-                Button("Add Files...") { playlistManager.showFilePicker() }
-                    .keyboardShortcut("l", modifiers: [.command])
-                Button("Add Folder...") { playlistManager.showFolderPicker() }
-                    .keyboardShortcut("l", modifiers: [.command, .shift])
             }
         }
     }
